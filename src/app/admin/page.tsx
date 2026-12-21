@@ -15,7 +15,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { BarChart3, Download, MessageSquare, Star, ThumbsUp, Trash2, Zap } from "lucide-react";
+import { BarChart3, Download, MessageSquare, Star, ThumbsUp, Trash2 } from "lucide-react";
 import { SmileyFace } from "@/components/SmileyRating";
 import { feedbackRepo } from "@/lib/feedbackStore";
 import { EN, LANGS } from "@/lib/i18n";
@@ -125,9 +125,8 @@ export default function AdminPage() {
       <header className="bg-maroon text-white shadow-lg">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="bg-gold p-2 text-maroon-dark">
-              <Zap size={28} fill="currentColor" />
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/ceb-logo.jpg" alt="CEB logo" className="h-14 w-14 rounded-full bg-white object-cover" />
             <div>
               <h1 className="text-2xl font-extrabold">CEB Feedback Dashboard</h1>
               <p className="text-sm text-gold-bright">Ceylon Electricity Board</p>
@@ -137,7 +136,6 @@ export default function AdminPage() {
             Kiosk
           </Link>
         </div>
-        <div className="h-2 bg-gold" />
       </header>
 
       <div className="mx-auto mt-8 flex max-w-7xl flex-col gap-8 px-6">

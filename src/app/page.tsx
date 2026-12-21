@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CheckCircle2, Zap } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import SmileyRating from "@/components/SmileyRating";
 import VirtualKeyboard from "@/components/VirtualKeyboard";
 import { LANGS, dict } from "@/lib/i18n";
@@ -23,7 +23,8 @@ export default function KioskPage() {
   const [service, setService] = useState<ServiceType | null>(null);
   const [rating, setRating] = useState<Rating | null>(null);
   const [resolved, setResolved] = useState<Resolution | null>(null);
-  const [useName, setUseName] = useState(false);
+  const [nameMode, setNameMode] = useState<"anon" | "name" | null>(null);
+  const useName = nameMode === "name";
   const [name, setName] = useState("");
   const [comment, setComment] = useState("");
   const [activeField, setActiveField] = useState<Field | null>(null);
@@ -37,14 +38,14 @@ export default function KioskPage() {
   const t = dict[lang];
 
   const complete =
-    service && rating && resolved && (!useName || name.trim().length > 0);
+    service && rating && resolved && nameMode && (!useName || name.trim().length > 0);
 
   const reset = useCallback(() => {
     setLang("en");
     setService(null);
     setRating(null);
     setResolved(null);
-    setUseName(false);
+    setNameMode(null);
     setName("");
     setComment("");
     setActiveField(null);
@@ -98,7 +99,7 @@ export default function KioskPage() {
     `min-h-[72px] rounded-2xl border-4 px-4 py-3 text-xl font-bold transition-all active:scale-95 ${
       selected
         ? "border-gold bg-maroon text-white shadow-lg ring-2 ring-gold"
-        : "border-gray-200 bg-white text-maroon hover:border-maroon/40"
+        : "border-gold bg-white text-maroon hover:bg-warm"
     }`;
 
   if (done) {
@@ -130,9 +131,8 @@ export default function KioskPage() {
       <header className="bg-maroon text-white shadow-lg">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-4">
           <div className="flex items-center gap-4">
-            <div className="rounded-full bg-gold p-3 text-maroon-dark">
-              <Zap size={36} fill="currentColor" />
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/ceb-logo.jpg" alt="CEB logo" className="h-20 w-20 rounded-full bg-white object-cover" />
             <div>
               <h1 className="text-3xl font-extrabold leading-tight">{t.title}</h1>
               <p className="text-base text-gold-bright">{t.subtitle}</p>
@@ -155,7 +155,6 @@ export default function KioskPage() {
             ))}
           </div>
         </div>
-        <div className="h-2 bg-gold" />
       </header>
 
       <div className="mx-auto mt-8 flex max-w-5xl flex-col gap-8 px-6">
@@ -199,9 +198,9 @@ export default function KioskPage() {
           <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
-              className={choiceClass(!useName)}
+              className={choiceClass(nameMode === "anon")}
               onClick={() => {
-                setUseName(false);
+                setNameMode("anon");
                 if (activeField === "name") setActiveField(null);
               }}
             >
@@ -211,7 +210,7 @@ export default function KioskPage() {
               type="button"
               className={choiceClass(useName)}
               onClick={() => {
-                setUseName(true);
+                setNameMode("name");
                 setActiveField("name");
                 setTimeout(() => nameRef.current?.scrollIntoView({ block: "center", behavior: "smooth" }), 50);
               }}
@@ -229,7 +228,7 @@ export default function KioskPage() {
               onFocus={() => setActiveField("name")}
               onChange={(e) => setName(e.target.value)}
               className={`mt-3 h-16 w-full rounded-2xl border-4 bg-white px-5 text-2xl outline-none ${
-                activeField === "name" ? "border-gold" : "border-gray-200"
+                activeField === "name" ? "border-gold ring-2 ring-gold" : "border-gold"
               }`}
             />
           )}
@@ -250,7 +249,7 @@ export default function KioskPage() {
             }}
             onChange={(e) => setComment(e.target.value)}
             className={`w-full resize-none rounded-2xl border-4 bg-white p-5 text-2xl outline-none ${
-              activeField === "comment" ? "border-gold" : "border-gray-200"
+              activeField === "comment" ? "border-gold ring-2 ring-gold" : "border-gold"
             }`}
           />
         </section>

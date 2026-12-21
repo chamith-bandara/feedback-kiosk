@@ -32,7 +32,7 @@ export interface Dict {
 
 export const dict: Record<Lang, Dict> = {
   en: {
-    title: "Customer Feedback",
+    title: "CEB Customer Feedback",
     subtitle: "Your opinion helps us serve you better",
     serviceQ: "Which service did you receive?",
     services: {
@@ -42,7 +42,7 @@ export const dict: Record<Lang, Dict> = {
       billing: "Billing / Payment",
       other: "Other",
     },
-    ratingTitle: "How satisfied are you with our service?",
+    ratingTitle: "How was your experience today?",
     ratingLabels: {
       5: "Very Satisfied",
       4: "Satisfied",
@@ -67,7 +67,7 @@ export const dict: Record<Lang, Dict> = {
     kb: { space: "Space", backspace: "Backspace", clear: "Clear", done: "Done" },
   },
   si: {
-    title: "පාරිභෝගික ප්‍රතිපෝෂණය",
+    title: "CEB පාරිභෝගික ප්‍රතිපෝෂණය",
     subtitle: "ඔබේ අදහස් අපට වඩා හොඳින් සේවය කිරීමට උපකාරී වේ",
     serviceQ: "ඔබට ලැබුණු සේවාව කුමක්ද?",
     services: {
@@ -77,7 +77,7 @@ export const dict: Record<Lang, Dict> = {
       billing: "බිල්පත් / ගෙවීම්",
       other: "වෙනත්",
     },
-    ratingTitle: "අපගේ සේවාව පිළිබඳ ඔබ කෙතරම් සෑහීමකට පත්වෙනවාද?",
+    ratingTitle: "අද ඔබේ අත්දැකීම කෙසේද?",
     ratingLabels: {
       5: "ඉතා සතුටුයි",
       4: "සතුටුයි",
@@ -102,7 +102,7 @@ export const dict: Record<Lang, Dict> = {
     kb: { space: "ඉඩ", backspace: "මකන්න", clear: "සියල්ල මකන්න", done: "අවසන්" },
   },
   ta: {
-    title: "வாடிக்கையாளர் கருத்து",
+    title: "CEB வாடிக்கையாளர் கருத்து",
     subtitle: "உங்கள் கருத்து எங்களை மேம்படுத்த உதவுகிறது",
     serviceQ: "நீங்கள் பெற்ற சேவை எது?",
     services: {
@@ -112,7 +112,7 @@ export const dict: Record<Lang, Dict> = {
       billing: "கட்டணம் / செலுத்துதல்",
       other: "மற்றவை",
     },
-    ratingTitle: "எங்கள் சேவையில் நீங்கள் எவ்வளவு திருப்தியடைந்தீர்கள்?",
+    ratingTitle: "இன்று உங்கள் அனுபவம் எப்படி இருந்தது?",
     ratingLabels: {
       5: "மிகவும் திருப்தி",
       4: "திருப்தி",

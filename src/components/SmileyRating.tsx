@@ -48,9 +48,13 @@ interface Props {
 
 export default function SmileyRating({ title, labels, value, onChange }: Props) {
   return (
-    <div className="rounded-3xl border-2 border-gray-200 bg-white p-5 shadow-sm">
-      <h3 className="mb-4 border-l-8 border-gold pl-3 text-2xl font-bold text-maroon">{title}</h3>
-      <div role="radiogroup" aria-label={title} className="grid grid-cols-5 gap-2">
+    <div>
+      <h2 className="mb-3 text-2xl font-bold text-maroon">{title}</h2>
+      <div
+        role="radiogroup"
+        aria-label={title}
+        className="flex items-center justify-center gap-3 rounded-2xl border-4 border-gold bg-white p-4 sm:gap-6"
+      >
         {RATINGS.map((r) => {
           const selected = value === r;
           return (
@@ -59,20 +63,19 @@ export default function SmileyRating({ title, labels, value, onChange }: Props) 
               type="button"
               role="radio"
               aria-checked={selected}
+              aria-label={labels[r]}
               onClick={() => onChange(r)}
-              className={`flex min-h-[150px] flex-col items-center justify-start gap-2 rounded-2xl p-2 transition-all duration-200 active:scale-95 ${
+              className={`flex flex-col items-center justify-start gap-2 rounded-2xl border-4 p-2 transition-all duration-200 active:scale-95 ${
                 selected
-                  ? "scale-105 bg-gold/20 ring-4 ring-gold"
-                  : value !== null
-                    ? "opacity-60"
-                    : "hover:bg-warm"
+                  ? "scale-105 border-gold bg-gold/20 shadow-md"
+                  : "border-transparent hover:bg-warm"
               }`}
             >
               <div className={`transition-transform duration-200 ${selected ? "scale-110" : ""}`}>
                 <SmileyFace value={r} />
               </div>
               <span
-                className={`text-center text-sm font-semibold leading-tight sm:text-base ${
+                className={`max-w-[110px] text-center text-sm font-semibold leading-tight sm:text-base ${
                   selected ? "text-maroon" : "text-gray-700"
                 }`}
               >
