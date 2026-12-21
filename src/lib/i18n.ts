@@ -15,10 +15,10 @@ export interface Dict {
   ratingLabels: Record<Rating, string>;
   resolvedQ: string;
   resolutions: Record<Resolution, string>;
-  nameQ: string;
-  anonymous: string;
-  enterName: string;
-  namePlaceholder: string;
+  contactLabel: string;
+  contactPlaceholder: string;
+  contactHint: string;
+  contactInvalid: string;
   commentLabel: string;
   commentPlaceholder: string;
   submit: string;
@@ -32,7 +32,7 @@ export interface Dict {
 
 export const dict: Record<Lang, Dict> = {
   en: {
-    title: "CEB Customer Feedback",
+    title: "Customer Feedback",
     subtitle: "Your opinion helps us serve you better",
     serviceQ: "Which service did you receive?",
     services: {
@@ -52,10 +52,10 @@ export const dict: Record<Lang, Dict> = {
     },
     resolvedQ: "Was your issue resolved?",
     resolutions: { yes: "Yes", partly: "Partly", no: "No" },
-    nameQ: "Your name",
-    anonymous: "Anonymous",
-    enterName: "Enter my name",
-    namePlaceholder: "Tap to type your name",
+    contactLabel: "Account number / Mobile number",
+    contactPlaceholder: "XXXXXXXXXX",
+    contactHint: "Enter a 10-digit account number or mobile number",
+    contactInvalid: "Please enter exactly 10 digits",
     commentLabel: "Comments (optional)",
     commentPlaceholder: "Tap here to write a short comment...",
     submit: "Submit Feedback",
@@ -67,7 +67,7 @@ export const dict: Record<Lang, Dict> = {
     kb: { space: "Space", backspace: "Backspace", clear: "Clear", done: "Done" },
   },
   si: {
-    title: "CEB පාරිභෝගික ප්‍රතිපෝෂණය",
+    title: "පාරිභෝගික ප්‍රතිපෝෂණය",
     subtitle: "ඔබේ අදහස් අපට වඩා හොඳින් සේවය කිරීමට උපකාරී වේ",
     serviceQ: "ඔබට ලැබුණු සේවාව කුමක්ද?",
     services: {
@@ -87,10 +87,10 @@ export const dict: Record<Lang, Dict> = {
     },
     resolvedQ: "ඔබේ ගැටලුව විසඳුනාද?",
     resolutions: { yes: "ඔව්", partly: "අර්ධ වශයෙන්", no: "නැත" },
-    nameQ: "ඔබේ නම",
-    anonymous: "නිර්නාමික",
-    enterName: "මගේ නම ඇතුළත් කරන්න",
-    namePlaceholder: "නම ටයිප් කිරීමට ස්පර්ශ කරන්න",
+    contactLabel: "ගිණුම් අංකය / ජංගම දුරකථන අංකය",
+    contactPlaceholder: "XXXXXXXXXX",
+    contactHint: "ඉලක්කම් 10ක ගිණුම් අංකයක් හෝ ජංගම දුරකථන අංකයක් ඇතුළත් කරන්න",
+    contactInvalid: "කරුණාකර ඉලක්කම් 10ක් හරියටම ඇතුළත් කරන්න",
     commentLabel: "අදහස් (විකල්ප)",
     commentPlaceholder: "කෙටි අදහසක් ලියන්න...",
     submit: "ප්‍රතිපෝෂණය යවන්න",
@@ -102,7 +102,7 @@ export const dict: Record<Lang, Dict> = {
     kb: { space: "ඉඩ", backspace: "මකන්න", clear: "සියල්ල මකන්න", done: "අවසන්" },
   },
   ta: {
-    title: "CEB வாடிக்கையாளர் கருத்து",
+    title: "வாடிக்கையாளர் கருத்து",
     subtitle: "உங்கள் கருத்து எங்களை மேம்படுத்த உதவுகிறது",
     serviceQ: "நீங்கள் பெற்ற சேவை எது?",
     services: {
@@ -122,10 +122,10 @@ export const dict: Record<Lang, Dict> = {
     },
     resolvedQ: "உங்கள் பிரச்சினை தீர்க்கப்பட்டதா?",
     resolutions: { yes: "ஆம்", partly: "பகுதியாக", no: "இல்லை" },
-    nameQ: "உங்கள் பெயர்",
-    anonymous: "பெயர் குறிப்பிடாதவர்",
-    enterName: "என் பெயரை உள்ளிடு",
-    namePlaceholder: "பெயரை தட்டச்சு செய்ய தொடவும்",
+    contactLabel: "கணக்கு எண் / கைப்பேசி எண்",
+    contactPlaceholder: "XXXXXXXXXX",
+    contactHint: "10 இலக்க கணக்கு எண் அல்லது கைப்பேசி எண்ணை உள்ளிடவும்",
+    contactInvalid: "சரியாக 10 இலக்கங்களை உள்ளிடவும்",
     commentLabel: "கருத்துகள் (விருப்பம்)",
     commentPlaceholder: "சிறு கருத்தை எழுதவும்...",
     submit: "கருத்தை சமர்ப்பிக்கவும்",

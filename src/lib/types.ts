@@ -14,8 +14,8 @@ export interface FeedbackInput {
   /** Single satisfaction rating (1-5) */
   rating: Rating;
   resolved: Resolution;
-  /** null = anonymous */
-  name: string | null;
+  /** 10-digit account number or mobile number; null = not provided */
+  contact: string | null;
   comment: string;
 }
 

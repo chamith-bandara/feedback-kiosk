@@ -8,16 +8,17 @@ import { dict } from "@/lib/i18n";
 
 interface Props {
   lang: Lang;
+  numeric?: boolean;
   onKey: (text: string) => void;
   onBackspace: () => void;
   onClear: () => void;
   onDone: () => void;
 }
 
-export default function VirtualKeyboard({ lang, onKey, onBackspace, onClear, onDone }: Props) {
+export default function VirtualKeyboard({ lang, numeric, onKey, onBackspace, onClear, onDone }: Props) {
   const [shift, setShift] = useState(false);
   const labels = dict[lang].kb;
-  const rows = KEYBOARD_ROWS[lang];
+  const rows = numeric ? [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], ["0"]] : KEYBOARD_ROWS[lang];
 
   // Keep focus in the text field: never let a key steal it.
   const keep = (e: React.SyntheticEvent) => e.preventDefault();
@@ -36,10 +37,10 @@ export default function VirtualKeyboard({ lang, onKey, onBackspace, onClear, onD
         if ((e.target as HTMLElement).closest("button")) return;
       }}
     >
-      <div className="mx-auto flex max-w-5xl flex-col gap-2">
+      <div className={`mx-auto flex flex-col gap-2 ${numeric ? "max-w-md" : "max-w-5xl"}`}>
         {rows.map((row, i) => (
           <div key={i} className="flex gap-1.5">
-            {lang === "en" && i === rows.length - 1 && (
+            {lang === "en" && !numeric && i === rows.length - 1 && (
               <button
                 type="button"
                 onMouseDown={keep}
@@ -51,7 +52,7 @@ export default function VirtualKeyboard({ lang, onKey, onBackspace, onClear, onD
               </button>
             )}
             {row.map((k) => {
-              const out = lang === "en" && shift ? k.toUpperCase() : k;
+              const out = lang === "en" && !numeric && shift ? k.toUpperCase() : k;
               return (
                 <button
                   key={k}
@@ -78,14 +79,16 @@ export default function VirtualKeyboard({ lang, onKey, onBackspace, onClear, onD
           >
             {labels.clear}
           </button>
-          <button
-            type="button"
-            onMouseDown={keep}
-            onClick={() => onKey(" ")}
-            className={`${actionBase} flex-1 bg-white text-maroon-dark`}
-          >
-            {labels.space}
-          </button>
+          {!numeric && (
+            <button
+              type="button"
+              onMouseDown={keep}
+              onClick={() => onKey(" ")}
+              className={`${actionBase} flex-1 bg-white text-maroon-dark`}
+            >
+              {labels.space}
+            </button>
+          )}
           <button
             type="button"
             onMouseDown={keep}

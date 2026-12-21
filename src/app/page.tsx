@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import SmileyRating from "@/components/SmileyRating";
 import VirtualKeyboard from "@/components/VirtualKeyboard";
+import WelcomeScreen from "@/components/WelcomeScreen";
 import { LANGS, dict } from "@/lib/i18n";
 import { feedbackRepo } from "@/lib/feedbackStore";
 import {
@@ -16,16 +17,15 @@ import {
 } from "@/lib/types";
 
 const THANKS_MS = 4000;
-type Field = "name" | "comment";
+type Field = "contact" | "comment";
 
 export default function KioskPage() {
+  const [started, setStarted] = useState(false);
   const [lang, setLang] = useState<Lang>("en");
   const [service, setService] = useState<ServiceType | null>(null);
   const [rating, setRating] = useState<Rating | null>(null);
   const [resolved, setResolved] = useState<Resolution | null>(null);
-  const [nameMode, setNameMode] = useState<"anon" | "name" | null>(null);
-  const useName = nameMode === "name";
-  const [name, setName] = useState("");
+  const [contact, setContact] = useState("");
   const [comment, setComment] = useState("");
   const [activeField, setActiveField] = useState<Field | null>(null);
   const [saving, setSaving] = useState(false);
@@ -33,20 +33,20 @@ export default function KioskPage() {
   const [elapsed, setElapsed] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
-  const nameRef = useRef<HTMLInputElement>(null);
+  const contactRef = useRef<HTMLInputElement>(null);
   const commentRef = useRef<HTMLTextAreaElement>(null);
   const t = dict[lang];
 
-  const complete =
-    service && rating && resolved && nameMode && (!useName || name.trim().length > 0);
+  const contactValid = /^\d{10}$/.test(contact);
+  const complete = service && rating && resolved && contactValid;
 
   const reset = useCallback(() => {
+    setStarted(false);
     setLang("en");
     setService(null);
     setRating(null);
     setResolved(null);
-    setNameMode(null);
-    setName("");
+    setContact("");
     setComment("");
     setActiveField(null);
     setElapsed(0);
@@ -67,8 +67,9 @@ export default function KioskPage() {
     };
   }, [done, reset]);
 
-  const setter = activeField === "name" ? setName : setComment;
-  const typeKey = (s: string) => setter((v) => (activeField === "name" ? (v + s).slice(0, 60) : (v + s).slice(0, 500)));
+  const setter = activeField === "contact" ? setContact : setComment;
+  const typeKey = (s: string) =>
+    setter((v) => (activeField === "contact" ? (v + s).replace(/\D/g, "").slice(0, 10) : (v + s).slice(0, 500)));
   const backspace = () => setter((v) => Array.from(v).slice(0, -1).join(""));
   const clear = () => setter("");
 
@@ -82,7 +83,7 @@ export default function KioskPage() {
         service: service!,
         rating: rating!,
         resolved: resolved!,
-        name: useName ? name.trim() : null,
+        contact,
         comment: comment.trim(),
       });
       setActiveField(null);
@@ -101,6 +102,10 @@ export default function KioskPage() {
         ? "border-gold bg-maroon text-white shadow-lg ring-2 ring-gold"
         : "border-gold bg-white text-maroon hover:bg-warm"
     }`;
+
+  if (!started) {
+    return <WelcomeScreen onStart={() => setStarted(true)} />;
+  }
 
   if (done) {
     return (
@@ -132,7 +137,9 @@ export default function KioskPage() {
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-4">
           <div className="flex items-center gap-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/ceb-logo.jpg" alt="CEB logo" className="h-20 w-20 rounded-full bg-white object-cover" />
+            <div className="h-20 w-36 overflow-hidden rounded-xl bg-white">
+              <img src="/logo.png" alt="Logo" className="h-full w-full scale-[1.45] object-cover" />
+            </div>
             <div>
               <h1 className="text-3xl font-extrabold leading-tight">{t.title}</h1>
               <p className="text-base text-gold-bright">{t.subtitle}</p>
@@ -158,6 +165,29 @@ export default function KioskPage() {
       </header>
 
       <div className="mx-auto mt-8 flex max-w-5xl flex-col gap-8 px-6">
+        {/* Account / mobile number */}
+        <section>
+          <h2 className="mb-1 text-2xl font-bold text-maroon">{t.contactLabel}</h2>
+          <p className="mb-3 text-base text-gray-600">{t.contactHint}</p>
+          <input
+            ref={contactRef}
+            type="text"
+            inputMode="none"
+            maxLength={10}
+            value={contact}
+            placeholder={t.contactPlaceholder}
+            onFocus={() => {
+              setActiveField("contact");
+              setTimeout(() => contactRef.current?.scrollIntoView({ block: "center", behavior: "smooth" }), 50);
+            }}
+            onChange={(e) => setContact(e.target.value.replace(/\D/g, "").slice(0, 10))}
+            className={`h-16 w-full rounded-2xl border-4 bg-white px-5 text-2xl tracking-widest outline-none ${
+              activeField === "contact" ? "border-gold ring-2 ring-gold" : "border-gold"
+            }`}
+          />
+          {contact !== "" && !contactValid && <p className="mt-2 text-lg font-semibold text-red-600">{t.contactInvalid}</p>}
+        </section>
+
         {/* Service */}
         <section>
           <h2 className="mb-3 text-2xl font-bold text-maroon">{t.serviceQ}</h2>
@@ -190,48 +220,6 @@ export default function KioskPage() {
               </button>
             ))}
           </div>
-        </section>
-
-        {/* Name */}
-        <section>
-          <h2 className="mb-3 text-2xl font-bold text-maroon">{t.nameQ}</h2>
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              className={choiceClass(nameMode === "anon")}
-              onClick={() => {
-                setNameMode("anon");
-                if (activeField === "name") setActiveField(null);
-              }}
-            >
-              {t.anonymous}
-            </button>
-            <button
-              type="button"
-              className={choiceClass(useName)}
-              onClick={() => {
-                setNameMode("name");
-                setActiveField("name");
-                setTimeout(() => nameRef.current?.scrollIntoView({ block: "center", behavior: "smooth" }), 50);
-              }}
-            >
-              {t.enterName}
-            </button>
-          </div>
-          {useName && (
-            <input
-              ref={nameRef}
-              type="text"
-              inputMode="none"
-              value={name}
-              placeholder={t.namePlaceholder}
-              onFocus={() => setActiveField("name")}
-              onChange={(e) => setName(e.target.value)}
-              className={`mt-3 h-16 w-full rounded-2xl border-4 bg-white px-5 text-2xl outline-none ${
-                activeField === "name" ? "border-gold ring-2 ring-gold" : "border-gold"
-              }`}
-            />
-          )}
         </section>
 
         {/* Comment */}
@@ -272,6 +260,7 @@ export default function KioskPage() {
       {activeField && (
         <VirtualKeyboard
           lang={lang}
+          numeric={activeField === "contact"}
           onKey={typeKey}
           onBackspace={backspace}
           onClear={clear}

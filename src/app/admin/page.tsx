@@ -84,7 +84,7 @@ export default function AdminPage() {
   function exportCsv() {
     const header = [
       "ID", "Timestamp", "Language", "Service",
-      "Satisfaction Rating", "Resolved", "Name", "Comment",
+      "Satisfaction Rating", "Resolved", "Account / Mobile No", "Comment",
     ];
     const rows = data.map((d) => [
       d.id,
@@ -93,7 +93,7 @@ export default function AdminPage() {
       EN.services[d.service],
       d.rating,
       EN.resolutions[d.resolved],
-      d.name ?? "Anonymous",
+      d.contact ?? "",
       d.comment,
     ]);
     const csv = [header, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n");
@@ -126,9 +126,11 @@ export default function AdminPage() {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-4">
           <div className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/ceb-logo.jpg" alt="CEB logo" className="h-14 w-14 rounded-full bg-white object-cover" />
+            <div className="h-14 w-24 overflow-hidden rounded-lg bg-white">
+              <img src="/logo.png" alt="Logo" className="h-full w-full scale-[1.45] object-cover" />
+            </div>
             <div>
-              <h1 className="text-2xl font-extrabold">CEB Feedback Dashboard</h1>
+              <h1 className="text-2xl font-extrabold">Feedback Dashboard</h1>
               <p className="text-sm text-gold-bright">Ceylon Electricity Board</p>
             </div>
           </div>
@@ -238,7 +240,7 @@ export default function AdminPage() {
             <table className="w-full min-w-[900px] text-left text-sm">
               <thead>
                 <tr className="bg-maroon text-white">
-                  {["Timestamp", "Lang", "Service", "Rating", "Resolved", "Name", "Comment"].map((h) => (
+                  {["Timestamp", "Lang", "Service", "Rating", "Resolved", "Account / Mobile No", "Comment"].map((h) => (
                     <th key={h} className="px-3 py-3 font-semibold">{h}</th>
                   ))}
                 </tr>
@@ -269,7 +271,7 @@ export default function AdminPage() {
                           {EN.resolutions[d.resolved]}
                         </span>
                       </td>
-                      <td className="px-3 py-2">{d.name ?? <em className="text-gray-400">Anonymous</em>}</td>
+                      <td className="px-3 py-2">{d.contact ?? <span className="text-gray-300">—</span>}</td>
                       <td className="max-w-xs px-3 py-2">{d.comment || <span className="text-gray-300">—</span>}</td>
                     </tr>
                   ))
