@@ -1,18 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CheckCircle2 } from "lucide-react";
 import SmileyRating from "@/components/SmileyRating";
+import ThankYouScreen from "@/components/ThankYouScreen";
 import VirtualKeyboard from "@/components/VirtualKeyboard";
 import WelcomeScreen from "@/components/WelcomeScreen";
 import { LANGS, dict } from "@/lib/i18n";
 import { feedbackRepo } from "@/lib/feedbackStore";
 import {
-  RESOLUTIONS,
   SERVICES,
   type Lang,
   type Rating,
-  type Resolution,
   type ServiceType,
 } from "@/lib/types";
 
@@ -24,13 +22,12 @@ export default function KioskPage() {
   const [lang, setLang] = useState<Lang>("en");
   const [service, setService] = useState<ServiceType | null>(null);
   const [rating, setRating] = useState<Rating | null>(null);
-  const [resolved, setResolved] = useState<Resolution | null>(null);
   const [contact, setContact] = useState("");
   const [comment, setComment] = useState("");
   const [activeField, setActiveField] = useState<Field | null>(null);
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
-  const [elapsed, setElapsed] = useState(0);
+  const [secondsLeft, setSecondsLeft] = useState(4);
   const [error, setError] = useState<string | null>(null);
 
   const contactRef = useRef<HTMLInputElement>(null);
@@ -38,18 +35,17 @@ export default function KioskPage() {
   const t = dict[lang];
 
   const contactValid = /^\d{10}$/.test(contact);
-  const complete = service && rating && resolved && contactValid;
+  const complete = service && rating && contactValid;
 
   const reset = useCallback(() => {
     setStarted(false);
     setLang("en");
     setService(null);
     setRating(null);
-    setResolved(null);
     setContact("");
     setComment("");
     setActiveField(null);
-    setElapsed(0);
+    setSecondsLeft(4);
     setDone(false);
     setError(null);
     window.scrollTo({ top: 0 });
@@ -59,7 +55,10 @@ export default function KioskPage() {
   useEffect(() => {
     if (!done) return;
     const start = Date.now();
-    const tick = window.setInterval(() => setElapsed(Math.min(Date.now() - start, THANKS_MS)), 50);
+    const tick = window.setInterval(() => {
+      const rem = Math.max(1, Math.ceil((THANKS_MS - (Date.now() - start)) / 1000));
+      setSecondsLeft(rem);
+    }, 200);
     const end = window.setTimeout(reset, THANKS_MS);
     return () => {
       window.clearInterval(tick);
@@ -82,12 +81,11 @@ export default function KioskPage() {
         language: lang,
         service: service!,
         rating: rating!,
-        resolved: resolved!,
         contact,
         comment: comment.trim(),
       });
       setActiveField(null);
-      setElapsed(0);
+      setSecondsLeft(4);
       setDone(true);
     } catch {
       setError("Could not save feedback. Please try again.");
@@ -109,24 +107,12 @@ export default function KioskPage() {
 
   if (done) {
     return (
-      <main className="kiosk flex min-h-screen flex-col items-center justify-center bg-maroon px-6 text-center text-white animate-fadeIn">
-        <div className="rounded-full bg-gold p-6 text-maroon-dark">
-          <CheckCircle2 size={110} strokeWidth={2.5} />
-        </div>
-        <h1 className="mt-8 text-6xl font-extrabold">{t.thanks}</h1>
-        <p className="mt-4 text-3xl text-gold-bright">{t.thanksSub}</p>
-        <div className="mt-12 w-full max-w-xl">
-          <div className="h-5 overflow-hidden rounded-full bg-maroon-dark">
-            <div
-              className="h-full rounded-full bg-gold"
-              style={{ width: `${(elapsed / THANKS_MS) * 100}%` }}
-            />
-          </div>
-          <p className="mt-3 text-xl opacity-90">
-            {t.resetting} {Math.max(0, Math.ceil((THANKS_MS - elapsed) / 1000))}
-          </p>
-        </div>
-      </main>
+      <ThankYouScreen
+        thanks={t.thanks}
+        thanksSub={t.thanksSub}
+        resetting={t.resetting}
+        secondsLeft={secondsLeft}
+      />
     );
   }
 
@@ -208,18 +194,6 @@ export default function KioskPage() {
         {/* Ratings */}
         <section>
           <SmileyRating title={t.ratingTitle} labels={t.ratingLabels} value={rating} onChange={setRating} />
-        </section>
-
-        {/* Resolved */}
-        <section>
-          <h2 className="mb-3 text-2xl font-bold text-maroon">{t.resolvedQ}</h2>
-          <div className="grid grid-cols-3 gap-3">
-            {RESOLUTIONS.map((r) => (
-              <button key={r} type="button" onClick={() => setResolved(r)} className={choiceClass(resolved === r)}>
-                {t.resolutions[r]}
-              </button>
-            ))}
-          </div>
         </section>
 
         {/* Comment */}

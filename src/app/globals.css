@@ -18,3 +18,85 @@ body {
 .kiosk textarea {
   user-select: text;
 }
+
+@keyframes drawCircle {
+  from {
+    stroke-dashoffset: 327;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes drawTick {
+  from {
+    stroke-dashoffset: 80;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sparkleBurst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(calc(var(--tx) * 0.65), calc(var(--ty) * 0.65)) scale(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx), var(--ty)) scale(0.2);
+  }
+}
+
+@keyframes progressFill {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.animate-draw-circle {
+  stroke-dasharray: 327;
+  stroke-dashoffset: 327;
+  animation: drawCircle 0.55s ease-out forwards;
+}
+
+.animate-draw-tick {
+  stroke-dasharray: 80;
+  stroke-dashoffset: 80;
+  animation: drawTick 0.38s ease-out 0.45s forwards;
+}
+
+.animate-fade-slide-up-1 {
+  animation: fadeSlideUp 0.5s ease-out 0.55s both;
+}
+
+.animate-fade-slide-up-2 {
+  animation: fadeSlideUp 0.5s ease-out 0.72s both;
+}
+
+.animate-sparkle {
+  opacity: 0;
+  animation: sparkleBurst 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.45s forwards;
+}
+
+.animate-progress-fill {
+  animation: progressFill 4s linear forwards;
+}

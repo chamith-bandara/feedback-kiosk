@@ -53,7 +53,7 @@ export default function SmileyRating({ title, labels, value, onChange }: Props) 
       <div
         role="radiogroup"
         aria-label={title}
-        className="flex items-center justify-center gap-3 rounded-2xl border-4 border-gold bg-white p-4 sm:gap-6"
+        className="flex items-start justify-center gap-3 rounded-2xl border-4 border-gold bg-white p-4 sm:gap-6"
       >
         {RATINGS.map((r) => {
           const selected = value === r;
@@ -75,7 +75,7 @@ export default function SmileyRating({ title, labels, value, onChange }: Props) 
                 <SmileyFace value={r} />
               </div>
               <span
-                className={`max-w-[110px] text-center text-sm font-semibold leading-tight sm:text-base ${
+                className={`min-h-[2.5rem] max-w-[125px] text-center text-sm font-semibold leading-tight sm:text-base ${
                   selected ? "text-maroon" : "text-gray-700"
                 }`}
               >

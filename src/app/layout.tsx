@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "CEB Customer Feedback Kiosk",
-  description: "Ceylon Electricity Board customer feedback kiosk",
+  title: "EDL Customer Feedback Kiosk",
+  description: "Electricity Distribution Lanka (Private) Limited customer feedback kiosk",
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };

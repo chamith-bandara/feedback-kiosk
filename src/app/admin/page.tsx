@@ -15,16 +15,26 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Download, Filter, MessageSquare, Star, ThumbsUp, Trash2 } from "lucide-react";
-import { SmileyFace } from "@/components/SmileyRating";
+import { Download, Filter, MessageSquare, Star, Trash2 } from "lucide-react";
 import { feedbackRepo } from "@/lib/feedbackStore";
 import { EN, LANGS } from "@/lib/i18n";
-import { RATINGS, RESOLUTIONS, SERVICES, type Feedback } from "@/lib/types";
+import { RATINGS, SERVICES, type Feedback, type Rating, type ServiceType } from "@/lib/types";
 
-const MAROON = "#7B1113";
-const GOLD = "#F5B800";
-const PIE_COLORS = [MAROON, GOLD, "#B8484A", "#FFD000", "#5C0B0D"];
-const RES_COLORS: Record<string, string> = { yes: "#2E9E36", partly: "#F5B800", no: "#E62020" };
+const RATING_COLORS: Record<Rating, string> = {
+  5: "#2E9E36",
+  4: "#8CC63F",
+  3: "#FFD200",
+  2: "#F39200",
+  1: "#E62020",
+};
+const SERVICE_COLORS: Record<ServiceType, string> = {
+  connection: "#7A0E12",
+  billing: "#EAB308",
+  fault: "#C2410C",
+  meter: "#0F766E",
+  support: "#1D4ED8",
+  other: "#64748B",
+};
 
 type TimeRange = "1d" | "7d" | "1m" | "3m" | "all";
 const TIME_RANGES: { key: TimeRange; label: string; days?: number }[] = [
@@ -50,11 +60,12 @@ function csvCell(v: string | number): string {
 export default function AdminPage() {
   const [data, setData] = useState<Feedback[]>([]);
   const [loaded, setLoaded] = useState(false);
-  const [pieMode, setPieMode] = useState<"service" | "resolution">("service");
   const [timeRange, setTimeRange] = useState<TimeRange>("all");
   const [pieRange, setPieRange] = useState<TimeRange>("all");
   const [tableRange, setTableRange] = useState<TimeRange>("all");
   const [showTableFilter, setShowTableFilter] = useState(false);
+  const [totalRange, setTotalRange] = useState<TimeRange>("all");
+  const [showTotalFilter, setShowTotalFilter] = useState(false);
 
   const refresh = useCallback(async () => {
     setData(await feedbackRepo.list());
@@ -67,14 +78,12 @@ export default function AdminPage() {
   }, [refresh]);
 
   const stats = useMemo(() => {
-    const total = data.length;
-    const resolvedYes = data.filter((d) => d.resolved === "yes").length;
+    const totalFiltered = filterByRange(data, totalRange);
     return {
-      total,
+      total: totalFiltered.length,
       avgOverall: avg(data.map((d) => d.rating)),
-      resolutionRate: total ? (resolvedYes / total) * 100 : 0,
     };
-  }, [data]);
+  }, [data, totalRange]);
 
   const barData = useMemo(() => {
     const filtered = filterByRange(data, timeRange);
@@ -82,6 +91,7 @@ export default function AdminPage() {
     return RATINGS.map((r) => {
       const count = filtered.filter((d) => d.rating === r).length;
       return {
+        rating: r,
         name: EN.ratingLabels[r],
         value: total ? +((count / total) * 100).toFixed(1) : 0,
         count,
@@ -92,43 +102,30 @@ export default function AdminPage() {
   const pieData = useMemo(() => {
     const filtered = filterByRange(data, pieRange);
     const total = filtered.length;
-    if (pieMode === "service") {
-      return SERVICES.map((s) => {
-        const count = filtered.filter((d) => d.service === s).length;
-        return {
-          key: s,
-          name: EN.services[s],
-          value: total ? +((count / total) * 100).toFixed(1) : 0,
-          count,
-        };
-      }).filter((x) => x.count > 0);
-    }
-    return RESOLUTIONS.map((r) => {
-      const count = filtered.filter((d) => d.resolved === r).length;
+    return SERVICES.map((s) => {
+      const count = filtered.filter((d) => d.service === s).length;
       return {
-        key: r,
-        name: EN.resolutions[r],
+        key: s,
+        name: EN.services[s],
         value: total ? +((count / total) * 100).toFixed(1) : 0,
         count,
       };
     }).filter((x) => x.count > 0);
-  }, [data, pieMode, pieRange]);
+  }, [data, pieRange]);
 
   const tableData = useMemo(() => filterByRange(data, tableRange), [data, tableRange]);
 
   function exportCsv() {
     const header = [
-      "ID", "Timestamp", "Language", "Service",
-      "Satisfaction Rating", "Resolved", "Account / Mobile No", "Comment",
+      "Account / Mobile No", "Timestamp", "Language", "Service",
+      "Satisfaction Rating", "Comment",
     ];
     const rows = tableData.map((d) => [
-      d.id,
+      d.contact ?? "",
       new Date(d.createdAt).toLocaleString(),
       LANGS.find((l) => l.code === d.language)?.label ?? d.language,
       EN.services[d.service],
       d.rating,
-      EN.resolutions[d.resolved],
-      d.contact ?? "",
       d.comment,
     ]);
     const csv = [header, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n");
@@ -137,7 +134,7 @@ export default function AdminPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `ceb-feedback-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `edl-feedback-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -148,12 +145,6 @@ export default function AdminPage() {
       refresh();
     }
   }
-
-  const kpis = [
-    { label: "Total Feedbacks", value: String(stats.total), icon: MessageSquare },
-    { label: "Average Overall Rating", value: `${stats.avgOverall.toFixed(2)} / 5`, icon: Star },
-    { label: "Issue Resolution Rate", value: `${stats.resolutionRate.toFixed(1)}%`, icon: ThumbsUp },
-  ];
 
   return (
     <main className="min-h-screen bg-warm pb-12">
@@ -166,7 +157,7 @@ export default function AdminPage() {
             </div>
             <div>
               <h1 className="text-2xl font-extrabold">Feedback Dashboard</h1>
-              <p className="text-sm text-gold-bright">Ceylon Electricity Board</p>
+              <p className="text-sm text-gold-bright">Electricity Distribution Lanka (Private) Limited</p>
             </div>
           </div>
           <Link href="/" className="border-2 border-gold px-4 py-2 font-semibold hover:bg-maroon-dark">
@@ -177,18 +168,56 @@ export default function AdminPage() {
 
       <div className="mx-auto mt-8 flex max-w-7xl flex-col gap-8 px-6">
         {/* KPIs */}
-        <section className="grid gap-4 md:grid-cols-3">
-          {kpis.map(({ label, value, icon: Icon }) => (
-            <div key={label} className="flex items-center gap-4 border border-gray-300 bg-white p-6">
-              <div className="bg-maroon p-3 text-gold">
-                <Icon size={30} />
+        <section className="grid gap-4 md:grid-cols-2">
+          <div className="border border-gray-300 bg-white p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <div className="bg-maroon p-3 text-gold">
+                  <MessageSquare size={30} />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold uppercase tracking-wide text-gray-500">
+                    Total Feedbacks{totalRange !== "all" ? ` (${TIME_RANGES.find((t) => t.key === totalRange)?.label})` : ""}
+                  </p>
+                  <p className="text-4xl font-extrabold text-maroon">{stats.total}</p>
+                </div>
               </div>
-              <div>
-                <p className="text-sm font-semibold uppercase tracking-wide text-gray-500">{label}</p>
-                <p className="text-4xl font-extrabold text-maroon">{value}</p>
-              </div>
+              <button
+                type="button"
+                onClick={() => setShowTotalFilter((v) => !v)}
+                aria-label="Filter total feedbacks by time range"
+                className={`border border-maroon p-1.5 ${
+                  showTotalFilter || totalRange !== "all" ? "bg-maroon text-white" : "text-maroon hover:bg-warm"
+                }`}
+              >
+                <Filter size={16} />
+              </button>
             </div>
-          ))}
+            {showTotalFilter && (
+              <div className="mt-4 flex flex-wrap overflow-hidden border-2 border-maroon bg-white text-xs font-semibold">
+                {TIME_RANGES.map((t) => (
+                  <button
+                    key={t.key}
+                    type="button"
+                    onClick={() => setTotalRange(t.key)}
+                    className={`flex-1 px-2 py-1.5 ${totalRange === t.key ? "bg-maroon text-white" : "text-maroon hover:bg-warm"}`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center gap-4 border border-gray-300 bg-white p-6">
+            <div className="bg-maroon p-3 text-gold">
+              <Star size={30} />
+            </div>
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-wide text-gray-500">Average Overall Rating</p>
+              <p className="text-4xl font-extrabold text-maroon">{stats.avgOverall.toFixed(2)} / 5</p>
+            </div>
+          </div>
         </section>
 
         {/* Charts */}
@@ -221,7 +250,11 @@ export default function AdminPage() {
                       "Share",
                     ]}
                   />
-                  <Bar dataKey="value" name="Percentage" fill={MAROON} radius={[0, 0, 0, 0]} />
+                  <Bar dataKey="value" name="Percentage" barSize={48} isAnimationActive={false} radius={[0, 0, 0, 0]}>
+                    {barData.map((b) => (
+                      <Cell key={b.rating} fill={RATING_COLORS[b.rating]} />
+                    ))}
+                  </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -229,34 +262,18 @@ export default function AdminPage() {
 
           <div className="border border-gray-300 bg-white p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-xl font-bold text-maroon">
-                {pieMode === "service" ? "Feedback by Service Type" : "Resolution Status"}
-              </h2>
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="flex overflow-hidden border-2 border-maroon text-xs font-semibold sm:text-sm">
-                  {TIME_RANGES.map((t) => (
-                    <button
-                      key={t.key}
-                      type="button"
-                      onClick={() => setPieRange(t.key)}
-                      className={`px-2.5 py-1 ${pieRange === t.key ? "bg-maroon text-white" : "text-maroon hover:bg-warm"}`}
-                    >
-                      {t.label}
-                    </button>
-                  ))}
-                </div>
-                <div className="flex overflow-hidden border-2 border-maroon text-xs font-semibold sm:text-sm">
-                  {(["service", "resolution"] as const).map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      onClick={() => setPieMode(m)}
-                      className={`px-3 py-1 capitalize ${pieMode === m ? "bg-maroon text-white" : "text-maroon"}`}
-                    >
-                      {m}
-                    </button>
-                  ))}
-                </div>
+              <h2 className="text-xl font-bold text-maroon">Feedback by Service Type</h2>
+              <div className="flex overflow-hidden border-2 border-maroon text-xs font-semibold sm:text-sm">
+                {TIME_RANGES.map((t) => (
+                  <button
+                    key={t.key}
+                    type="button"
+                    onClick={() => setPieRange(t.key)}
+                    className={`px-2.5 py-1 ${pieRange === t.key ? "bg-maroon text-white" : "text-maroon hover:bg-warm"}`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
               </div>
             </div>
             <div className="h-72">
@@ -274,11 +291,8 @@ export default function AdminPage() {
                       paddingAngle={2}
                       label={({ value }) => `${value}%`}
                     >
-                      {pieData.map((p, i) => (
-                        <Cell
-                          key={p.key}
-                          fill={pieMode === "resolution" ? RES_COLORS[p.key] : PIE_COLORS[i % PIE_COLORS.length]}
-                        />
+                      {pieData.map((p) => (
+                        <Cell key={p.key} fill={SERVICE_COLORS[p.key]} />
                       ))}
                     </Pie>
                     <Tooltip
@@ -298,7 +312,7 @@ export default function AdminPage() {
         {/* Table */}
         <section className="border border-gray-300 bg-white p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-xl font-bold text-maroon">Feedback Log ({tableData.length})</h2>
+            <h2 className="text-xl font-bold text-maroon">Feedback Log</h2>
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -347,7 +361,7 @@ export default function AdminPage() {
             <table className="w-full min-w-[820px] text-left text-sm">
               <thead>
                 <tr className="bg-maroon text-white">
-                  {["Timestamp", "Service", "Rating", "Resolved", "Account / Mobile No", "Comment"].map((h) => (
+                  {["Timestamp", "Account / Mobile No", "Service", "Rating", "Comment"].map((h) => (
                     <th key={h} className="px-3 py-3 font-semibold">{h}</th>
                   ))}
                 </tr>
@@ -355,7 +369,7 @@ export default function AdminPage() {
               <tbody>
                 {!loaded || tableData.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-3 py-10 text-center text-gray-400">
+                    <td colSpan={5} className="px-3 py-10 text-center text-gray-400">
                       {loaded ? "No feedback submitted yet." : "Loading..."}
                     </td>
                   </tr>
@@ -363,14 +377,9 @@ export default function AdminPage() {
                   tableData.map((d, i) => (
                     <tr key={d.id} className={`border-b border-gray-100 ${i % 2 ? "bg-warm" : ""}`}>
                       <td className="whitespace-nowrap px-3 py-2">{new Date(d.createdAt).toLocaleString()}</td>
-                      <td className="px-3 py-2">{EN.services[d.service]}</td>
-                      <td className="px-3 py-2">
-                        <span className="flex items-center gap-1 font-semibold">
-                          <SmileyFace value={d.rating} size={22} /> {EN.ratingLabels[d.rating]}
-                        </span>
-                      </td>
-                      <td className="px-3 py-2">{EN.resolutions[d.resolved]}</td>
                       <td className="px-3 py-2">{d.contact ?? <span className="text-gray-300">—</span>}</td>
+                      <td className="px-3 py-2">{EN.services[d.service]}</td>
+                      <td className="px-3 py-2 font-semibold">{EN.ratingLabels[d.rating]}</td>
                       <td className="max-w-xs px-3 py-2">{d.comment || <span className="text-gray-300">—</span>}</td>
                     </tr>
                   ))
