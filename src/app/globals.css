@@ -1,0 +1,20 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background: #f9f8f6;
+  color: #2a1a1a;
+  font-family: "Segoe UI", "Noto Sans", "Noto Sans Sinhala", "Iskoola Pota",
+    "Noto Sans Tamil", "Latha", system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kiosk {
+  user-select: none;
+  touch-action: manipulation;
+}
+.kiosk input,
+.kiosk textarea {
+  user-select: text;
+}
