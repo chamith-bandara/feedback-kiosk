@@ -17,7 +17,7 @@ import {
 } from "recharts";
 import { Download, Filter, MessageSquare, Star, Trash2 } from "lucide-react";
 import { feedbackRepo } from "@/lib/feedbackStore";
-import { EN, LANGS } from "@/lib/i18n";
+import { EN } from "@/lib/i18n";
 import { RATINGS, SERVICES, type Feedback, type Rating, type ServiceType } from "@/lib/types";
 
 const RATING_COLORS: Record<Rating, string> = {
@@ -45,6 +45,14 @@ const TIME_RANGES: { key: TimeRange; label: string; days?: number }[] = [
   { key: "all", label: "All" },
 ];
 
+const CSV_OPTIONS: { key: TimeRange; label: string; suffix: string }[] = [
+  { key: "1d", label: "Today (1 Day)", suffix: "today" },
+  { key: "7d", label: "Last 7 Days", suffix: "last_7_days" },
+  { key: "1m", label: "Last Month", suffix: "last_month" },
+  { key: "3m", label: "Last 3 Months", suffix: "last_3_months" },
+  { key: "all", label: "All Time", suffix: "all" },
+];
+
 const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 
 function filterByRange(items: Feedback[], range: TimeRange): Feedback[] {
@@ -66,6 +74,7 @@ export default function AdminPage() {
   const [showTableFilter, setShowTableFilter] = useState(false);
   const [totalRange, setTotalRange] = useState<TimeRange>("all");
   const [showTotalFilter, setShowTotalFilter] = useState(false);
+  const [showCsvMenu, setShowCsvMenu] = useState(false);
 
   const refresh = useCallback(async () => {
     setData(await feedbackRepo.list());
@@ -115,17 +124,18 @@ export default function AdminPage() {
 
   const tableData = useMemo(() => filterByRange(data, tableRange), [data, tableRange]);
 
-  function exportCsv() {
+  function exportCsv(range: TimeRange) {
+    const filtered = filterByRange(data, range);
+    const suffix = CSV_OPTIONS.find((o) => o.key === range)?.suffix ?? range;
     const header = [
-      "Account / Mobile No", "Timestamp", "Language", "Service",
+      "Account / Mobile No", "Timestamp", "Service",
       "Satisfaction Rating", "Comment",
     ];
-    const rows = tableData.map((d) => [
+    const rows = filtered.map((d) => [
       d.contact ?? "",
       new Date(d.createdAt).toLocaleString(),
-      LANGS.find((l) => l.code === d.language)?.label ?? d.language,
       EN.services[d.service],
-      d.rating,
+      EN.ratingLabels[d.rating],
       d.comment,
     ]);
     const csv = [header, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n");
@@ -134,9 +144,10 @@ export default function AdminPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `edl-feedback-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `edl_feedback_log_${suffix}.csv`;
     a.click();
     URL.revokeObjectURL(url);
+    setShowCsvMenu(false);
   }
 
   async function clearAll() {
@@ -331,13 +342,30 @@ export default function AdminPage() {
               >
                 <Trash2 size={18} /> Clear
               </button>
-              <button
-                onClick={exportCsv}
-                disabled={!tableData.length}
-                className="flex items-center gap-2 bg-maroon px-4 py-2 font-semibold text-white disabled:opacity-40"
-              >
-                <Download size={18} /> Export CSV
-              </button>
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setShowCsvMenu((v) => !v)}
+                  disabled={!data.length}
+                  className="flex items-center gap-2 bg-maroon px-4 py-2 font-semibold text-white disabled:opacity-40"
+                >
+                  <Download size={18} /> Export CSV
+                </button>
+                {showCsvMenu && (
+                  <div className="absolute right-0 z-20 mt-1 w-48 border-2 border-maroon bg-white shadow-lg">
+                    {CSV_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        onClick={() => exportCsv(opt.key)}
+                        className="block w-full px-4 py-2 text-left text-sm font-semibold text-maroon hover:bg-warm"
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
           {showTableFilter && (
