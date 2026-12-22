@@ -27,7 +27,7 @@ const RATING_COLORS: Record<Rating, string> = {
   1: "#E62020",
 };
 const SERVICE_COLORS: Record<ServiceType, string> = {
-  connection: "#7A0E12",
+  connection: "#6C002C",
   billing: "#EAB308",
   fault: "#C2410C",
   meter: "#0F766E",
@@ -75,6 +75,8 @@ export default function AdminPage() {
   const [totalRange, setTotalRange] = useState<TimeRange>("all");
   const [showTotalFilter, setShowTotalFilter] = useState(false);
   const [showCsvMenu, setShowCsvMenu] = useState(false);
+  const [showClearConfirm, setShowClearConfirm] = useState(false);
+  const [clearing, setClearing] = useState(false);
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -154,10 +156,14 @@ export default function AdminPage() {
     setShowCsvMenu(false);
   }
 
-  async function clearAll() {
-    if (window.confirm("Delete ALL stored feedback? This cannot be undone.")) {
+  async function confirmClearAll() {
+    setClearing(true);
+    try {
       await feedbackRepo.clear();
-      refresh();
+      setShowClearConfirm(false);
+      await refresh();
+    } finally {
+      setClearing(false);
     }
   }
 
@@ -167,8 +173,8 @@ export default function AdminPage() {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-4">
           <div className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <div className="h-14 w-24 overflow-hidden rounded-lg bg-white">
-              <img src="/logo.png" alt="Logo" className="h-full w-full scale-[1.45] object-cover" />
+            <div className="h-[72px] w-36 shrink-0 overflow-hidden rounded-xl bg-white p-2">
+              <img src="/logo.png" alt="EDL Logo" className="h-full w-full object-contain" />
             </div>
             <div>
               <h1 className="text-2xl font-extrabold">Feedback Dashboard</h1>
@@ -345,7 +351,8 @@ export default function AdminPage() {
                 Filter{tableRange !== "all" ? `: ${TIME_RANGES.find((t) => t.key === tableRange)?.label}` : ""}
               </button>
               <button
-                onClick={clearAll}
+                type="button"
+                onClick={() => setShowClearConfirm(true)}
                 disabled={!data.length}
                 className="flex items-center gap-2 border-2 border-maroon px-4 py-2 font-semibold text-maroon disabled:opacity-40"
               >
@@ -426,6 +433,47 @@ export default function AdminPage() {
           </div>
         </section>
       </div>
+
+      {showClearConfirm && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-fadeIn"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="clear-confirm-title"
+        >
+          <div className="w-full max-w-md border-2 border-maroon bg-white shadow-2xl">
+            <div className="border-b-4 border-gold bg-maroon px-6 py-4 text-white">
+              <h3 id="clear-confirm-title" className="flex items-center gap-2 text-lg font-bold">
+                <Trash2 size={20} className="text-gold-bright" />
+                Clear All Feedback?
+              </h3>
+            </div>
+            <div className="p-6">
+              <p className="text-sm leading-relaxed text-gray-700">
+                Are you sure you want to delete all stored feedback records? This action cannot be undone.
+              </p>
+              <div className="mt-6 flex justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowClearConfirm(false)}
+                  disabled={clearing}
+                  className="border-2 border-maroon px-5 py-2 text-sm font-semibold text-maroon hover:bg-warm disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={confirmClearAll}
+                  disabled={clearing}
+                  className="bg-maroon px-5 py-2 text-sm font-semibold text-white hover:bg-maroon-dark disabled:opacity-60"
+                >
+                  {clearing ? "Deleting..." : "Delete All"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

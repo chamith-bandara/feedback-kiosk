@@ -71,7 +71,7 @@ export default function WelcomeScreen({ onStart }: Props) {
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
-            ctx.strokeStyle = `rgba(245, 184, 0, ${alpha.toFixed(3)})`;
+            ctx.strokeStyle = `rgba(255, 240, 0, ${alpha.toFixed(3)})`;
             ctx.lineWidth = 1.25;
             ctx.stroke();
           }
@@ -81,12 +81,12 @@ export default function WelcomeScreen({ onStart }: Props) {
       for (const n of nodes) {
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(255, 208, 0, 0.85)";
+        ctx.fillStyle = "rgba(255, 240, 0, 0.9)";
         ctx.fill();
 
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r * 2.4, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(245, 184, 0, 0.14)";
+        ctx.fillStyle = "rgba(255, 240, 0, 0.14)";
         ctx.fill();
       }
 
@@ -124,8 +124,8 @@ export default function WelcomeScreen({ onStart }: Props) {
 
       <div className="relative z-10 flex max-w-3xl flex-col items-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <div className="mb-8 h-24 w-44 overflow-hidden rounded-[2rem] border border-gold/40 bg-white/95 ring-4 ring-white/10 shadow-[0_14px_40px_rgba(0,0,0,0.45),0_0_24px_rgba(245,184,0,0.18)]">
-          <img src="/logo.png" alt="EDL Logo" className="h-full w-full scale-[1.45] object-cover" />
+        <div className="mb-8 h-24 w-48 overflow-hidden rounded-[2rem] border border-gold/50 bg-white p-2.5 ring-4 ring-white/10 shadow-[0_14px_40px_rgba(0,0,0,0.45),0_0_24px_rgba(255,240,0,0.18)]">
+          <img src="/logo.png" alt="EDL Logo" className="h-full w-full object-contain" />
         </div>
 
         <h1 className="text-5xl font-extrabold tracking-tight text-white drop-shadow-md sm:text-7xl">

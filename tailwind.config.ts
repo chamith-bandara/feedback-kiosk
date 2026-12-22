@@ -5,8 +5,8 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        maroon: { DEFAULT: "#7B1113", dark: "#5C0B0D" },
-        gold: { DEFAULT: "#F5B800", bright: "#FFD000" },
+        maroon: { DEFAULT: "#6C002C", dark: "#4E0020" },
+        gold: { DEFAULT: "#FFF000", bright: "#FFF44F" },
         warm: "#F9F8F6",
       },
       keyframes: {

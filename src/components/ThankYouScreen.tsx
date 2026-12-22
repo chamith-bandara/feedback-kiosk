@@ -29,7 +29,7 @@ export default function ThankYouScreen({ thanks, thanksSub, resetting, secondsLe
           <span
             key={i}
             aria-hidden="true"
-            className="animate-sparkle pointer-events-none absolute rounded-full bg-gold-bright shadow-[0_0_10px_rgba(255,208,0,0.8)]"
+            className="animate-sparkle pointer-events-none absolute rounded-full bg-gold-bright shadow-[0_0_10px_rgba(255,240,0,0.85)]"
             style={
               {
                 width: `${s.size}px`,
@@ -41,14 +41,14 @@ export default function ThankYouScreen({ thanks, thanksSub, resetting, secondsLe
           />
         ))}
 
-        <svg viewBox="0 0 120 120" className="h-36 w-36 drop-shadow-[0_8px_24px_rgba(245,184,0,0.28)]" aria-hidden="true">
-          <circle cx="60" cy="60" r="52" fill="rgba(245, 184, 0, 0.14)" />
+        <svg viewBox="0 0 120 120" className="h-36 w-36 drop-shadow-[0_8px_24px_rgba(255,240,0,0.28)]" aria-hidden="true">
+          <circle cx="60" cy="60" r="52" fill="rgba(255, 240, 0, 0.14)" />
           <circle
             cx="60"
             cy="60"
             r="52"
             fill="none"
-            stroke="#F5B800"
+            stroke="#FFF000"
             strokeWidth="7"
             strokeLinecap="round"
             transform="rotate(-90 60 60)"
@@ -57,7 +57,7 @@ export default function ThankYouScreen({ thanks, thanksSub, resetting, secondsLe
           <path
             d="M36 62 L52 78 L84 44"
             fill="none"
-            stroke="#FFD000"
+            stroke="#FFF000"
             strokeWidth="8"
             strokeLinecap="round"
             strokeLinejoin="round"

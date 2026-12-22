@@ -123,8 +123,8 @@ export default function KioskPage() {
         <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-4">
           <div className="flex items-center gap-3 sm:gap-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <div className="h-14 w-24 shrink-0 overflow-hidden rounded-xl bg-white sm:h-20 sm:w-36">
-              <img src="/logo.png" alt="Logo" className="h-full w-full scale-[1.45] object-cover" />
+            <div className="h-14 w-28 shrink-0 overflow-hidden rounded-xl bg-white p-1.5 sm:h-20 sm:w-40 sm:p-2">
+              <img src="/logo.png" alt="EDL Logo" className="h-full w-full object-contain" />
             </div>
             <div>
               <h1 className="text-xl font-extrabold leading-tight sm:text-3xl">{t.title}</h1>
@@ -224,7 +224,7 @@ export default function KioskPage() {
             type="button"
             disabled={!complete || saving}
             onClick={submit}
-            className="min-h-[64px] w-full rounded-2xl border-4 border-gold bg-maroon px-6 text-xl font-extrabold text-white shadow-xl transition-all active:scale-95 disabled:cursor-not-allowed disabled:border-gray-300 disabled:bg-gray-300 disabled:text-gray-500 disabled:shadow-none sm:min-h-[88px] sm:rounded-3xl sm:px-8 sm:text-3xl"
+            className="min-h-[60px] rounded-2xl border-4 border-gold bg-maroon px-10 text-xl font-extrabold text-white shadow-xl transition-all active:scale-95 disabled:cursor-not-allowed disabled:border-gray-300 disabled:bg-gray-300 disabled:text-gray-500 disabled:shadow-none sm:min-h-[76px] sm:rounded-3xl sm:px-14 sm:text-2xl"
           >
             {saving ? t.submitting : t.submit}
           </button>
