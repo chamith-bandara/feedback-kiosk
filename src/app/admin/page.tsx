@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import {
   Bar,
   BarChart,
@@ -68,6 +67,7 @@ function csvCell(v: string | number): string {
 export default function AdminPage() {
   const [data, setData] = useState<Feedback[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [timeRange, setTimeRange] = useState<TimeRange>("all");
   const [pieRange, setPieRange] = useState<TimeRange>("all");
   const [tableRange, setTableRange] = useState<TimeRange>("all");
@@ -77,13 +77,17 @@ export default function AdminPage() {
   const [showCsvMenu, setShowCsvMenu] = useState(false);
 
   const refresh = useCallback(async () => {
-    setData(await feedbackRepo.list());
-    setLoaded(true);
+    setRefreshing(true);
+    try {
+      setData(await feedbackRepo.list());
+      setLoaded(true);
+    } finally {
+      setRefreshing(false);
+    }
   }, []);
 
   useEffect(() => {
     refresh();
-    return feedbackRepo.subscribe(refresh);
   }, [refresh]);
 
   const stats = useMemo(() => {
@@ -171,9 +175,14 @@ export default function AdminPage() {
               <p className="text-sm text-gold-bright">Electricity Distribution Lanka (Private) Limited</p>
             </div>
           </div>
-          <Link href="/" className="border-2 border-gold px-4 py-2 font-semibold hover:bg-maroon-dark">
-            Kiosk
-          </Link>
+          <button
+            type="button"
+            onClick={refresh}
+            disabled={refreshing}
+            className="border-2 border-gold px-4 py-2 font-semibold hover:bg-maroon-dark disabled:opacity-70"
+          >
+            {refreshing ? "Refreshing..." : "Refresh"}
+          </button>
         </div>
       </header>
 

@@ -40,9 +40,9 @@ const neonApiRepo: FeedbackRepository = {
     }
   },
 
-  subscribe(cb) {
-    const t = window.setInterval(cb, 5000);
-    return () => window.clearInterval(t);
+  subscribe() {
+    // Manual refresh is used on the admin dashboard so Neon compute can scale to zero when idle.
+    return () => {};
   },
 };
 
