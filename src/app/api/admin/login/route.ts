@@ -6,9 +6,13 @@ export async function POST(request: Request) {
     const body = (await request.json()) as { username?: string; password?: string };
     const expectedUser = process.env.ADMIN_USERNAME;
     const expectedPass = process.env.ADMIN_PASSWORD;
+    const authSecret = process.env.AUTH_SECRET;
 
-    if (!expectedUser || !expectedPass) {
-      return NextResponse.json({ error: "Admin credentials are not configured" }, { status: 500 });
+    if (!expectedUser || !expectedPass || !authSecret) {
+      return NextResponse.json(
+        { error: "Server auth configuration missing (check ADMIN_USERNAME, ADMIN_PASSWORD, AUTH_SECRET)" },
+        { status: 500 },
+      );
     }
 
     if (body.username !== expectedUser || body.password !== expectedPass) {
