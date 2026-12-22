@@ -173,7 +173,7 @@ export default function AdminPage() {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-4">
           <div className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <div className="h-[72px] w-36 shrink-0 overflow-hidden rounded-xl bg-white p-2">
+            <div className="h-[72px] w-36 shrink-0 overflow-hidden rounded-xl bg-white px-2.5 py-1.5">
               <img src="/logo.png" alt="EDL Logo" className="h-full w-full object-contain" />
             </div>
             <div>

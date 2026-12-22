@@ -124,7 +124,7 @@ export default function WelcomeScreen({ onStart }: Props) {
 
       <div className="relative z-10 flex max-w-3xl flex-col items-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <div className="mb-8 h-24 w-48 overflow-hidden rounded-[2rem] border border-gold/50 bg-white p-2.5 ring-4 ring-white/10 shadow-[0_14px_40px_rgba(0,0,0,0.45),0_0_24px_rgba(255,240,0,0.18)]">
+        <div className="mb-8 h-24 w-48 overflow-hidden rounded-[2rem] border border-gold/40 bg-white px-3 py-2 ring-4 ring-white/10 shadow-[0_14px_40px_rgba(0,0,0,0.45),0_0_24px_rgba(245,184,0,0.18)]">
           <img src="/logo.png" alt="EDL Logo" className="h-full w-full object-contain" />
         </div>
 

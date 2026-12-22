@@ -123,7 +123,7 @@ export default function KioskPage() {
         <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-4">
           <div className="flex items-center gap-3 sm:gap-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <div className="h-14 w-28 shrink-0 overflow-hidden rounded-xl bg-white p-1.5 sm:h-20 sm:w-40 sm:p-2">
+            <div className="h-14 w-28 shrink-0 overflow-hidden rounded-xl bg-white px-2 py-1 sm:h-20 sm:w-40 sm:px-2.5 sm:py-1.5">
               <img src="/logo.png" alt="EDL Logo" className="h-full w-full object-contain" />
             </div>
             <div>

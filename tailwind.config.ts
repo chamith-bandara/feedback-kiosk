@@ -6,7 +6,7 @@ const config: Config = {
     extend: {
       colors: {
         maroon: { DEFAULT: "#6C002C", dark: "#4E0020" },
-        gold: { DEFAULT: "#FFF000", bright: "#FFF44F" },
+        gold: { DEFAULT: "#F5B800", bright: "#FFD000" },
         warm: "#F9F8F6",
       },
       keyframes: {
