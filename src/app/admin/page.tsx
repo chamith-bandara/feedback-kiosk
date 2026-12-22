@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Bar,
   BarChart,
@@ -65,6 +66,7 @@ function csvCell(v: string | number): string {
 }
 
 export default function AdminPage() {
+  const router = useRouter();
   const [data, setData] = useState<Feedback[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -78,15 +80,50 @@ export default function AdminPage() {
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [clearing, setClearing] = useState(false);
 
+  const totalFilterRef = useRef<HTMLDivElement>(null);
+  const csvMenuRef = useRef<HTMLDivElement>(null);
+  const tableFilterBtnRef = useRef<HTMLButtonElement>(null);
+  const tableFilterPanelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!showTotalFilter && !showCsvMenu && !showTableFilter) return;
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (showTotalFilter && !totalFilterRef.current?.contains(target)) {
+        setShowTotalFilter(false);
+      }
+      if (showCsvMenu && !csvMenuRef.current?.contains(target)) {
+        setShowCsvMenu(false);
+      }
+      if (
+        showTableFilter &&
+        !tableFilterBtnRef.current?.contains(target) &&
+        !tableFilterPanelRef.current?.contains(target)
+      ) {
+        setShowTableFilter(false);
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [showTotalFilter, showCsvMenu, showTableFilter]);
+
   const refresh = useCallback(async () => {
     setRefreshing(true);
     try {
       setData(await feedbackRepo.list());
       setLoaded(true);
+    } catch {
+      router.replace("/admin/login");
     } finally {
       setRefreshing(false);
     }
-  }, []);
+  }, [router]);
+
+  async function handleLogout() {
+    await fetch("/api/admin/logout", { method: "POST" });
+    router.replace("/admin/login");
+    router.refresh();
+  }
 
   useEffect(() => {
     refresh();
@@ -181,21 +218,30 @@ export default function AdminPage() {
               <p className="text-sm text-gold-bright">Electricity Distribution Lanka (Private) Limited</p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={refresh}
-            disabled={refreshing}
-            className="border-2 border-gold px-4 py-2 font-semibold hover:bg-maroon-dark disabled:opacity-70"
-          >
-            {refreshing ? "Refreshing..." : "Refresh"}
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={refresh}
+              disabled={refreshing}
+              className="border-2 border-gold px-4 py-2 font-semibold hover:bg-maroon-dark disabled:opacity-70"
+            >
+              {refreshing ? "Refreshing..." : "Refresh"}
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="border-2 border-gold bg-gold px-4 py-2 font-semibold text-maroon-dark hover:bg-gold-bright"
+            >
+              Logout
+            </button>
+          </div>
         </div>
       </header>
 
       <div className="mx-auto mt-8 flex max-w-7xl flex-col gap-8 px-6">
         {/* KPIs */}
         <section className="grid gap-4 md:grid-cols-2">
-          <div className="border border-gray-300 bg-white p-6">
+          <div ref={totalFilterRef} className="border border-gray-300 bg-white p-6">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-4">
                 <div className="bg-maroon p-3 text-gold">
@@ -248,7 +294,7 @@ export default function AdminPage() {
 
         {/* Charts */}
         <section className="grid gap-6 lg:grid-cols-2">
-          <div className="border border-gray-300 bg-white p-6">
+          <div ref={totalFilterRef} className="border border-gray-300 bg-white p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-xl font-bold text-maroon">Satisfaction Rating Distribution</h2>
               <div className="flex overflow-hidden border-2 border-maroon text-xs font-semibold sm:text-sm">
@@ -286,7 +332,7 @@ export default function AdminPage() {
             </div>
           </div>
 
-          <div className="border border-gray-300 bg-white p-6">
+          <div ref={totalFilterRef} className="border border-gray-300 bg-white p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-xl font-bold text-maroon">Feedback by Service Type</h2>
               <div className="flex overflow-hidden border-2 border-maroon text-xs font-semibold sm:text-sm">
@@ -341,6 +387,7 @@ export default function AdminPage() {
             <h2 className="text-xl font-bold text-maroon">Feedback Log</h2>
             <div className="flex flex-wrap items-center gap-2">
               <button
+                ref={tableFilterBtnRef}
                 type="button"
                 onClick={() => setShowTableFilter((v) => !v)}
                 className={`flex items-center gap-2 border-2 border-maroon px-4 py-2 font-semibold ${
@@ -358,7 +405,7 @@ export default function AdminPage() {
               >
                 <Trash2 size={18} /> Clear
               </button>
-              <div className="relative">
+              <div ref={csvMenuRef} className="relative">
                 <button
                   type="button"
                   onClick={() => setShowCsvMenu((v) => !v)}
@@ -385,7 +432,7 @@ export default function AdminPage() {
             </div>
           </div>
           {showTableFilter && (
-            <div className="mb-4 flex flex-wrap items-center gap-2 border border-gray-200 bg-warm p-3">
+            <div ref={tableFilterPanelRef} className="mb-4 flex flex-wrap items-center gap-2 border border-gray-200 bg-warm p-3">
               <span className="text-sm font-semibold text-maroon">Time Range:</span>
               <div className="flex flex-wrap overflow-hidden border-2 border-maroon bg-white text-xs font-semibold sm:text-sm">
                 {TIME_RANGES.map((t) => (
@@ -436,6 +483,9 @@ export default function AdminPage() {
 
       {showClearConfirm && (
         <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !clearing) setShowClearConfirm(false);
+          }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-fadeIn"
           role="dialog"
           aria-modal="true"

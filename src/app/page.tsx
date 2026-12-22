@@ -32,6 +32,7 @@ export default function KioskPage() {
 
   const contactRef = useRef<HTMLInputElement>(null);
   const commentRef = useRef<HTMLTextAreaElement>(null);
+  const kbRef = useRef<HTMLDivElement>(null);
   const t = dict[lang];
 
   const contactValid = /^\d{10}$/.test(contact);
@@ -65,6 +66,25 @@ export default function KioskPage() {
       window.clearTimeout(end);
     };
   }, [done, reset]);
+
+  // Close virtual keyboard when tapping outside the keyboard and text inputs
+  useEffect(() => {
+    if (!activeField) return;
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (
+        kbRef.current?.contains(target) ||
+        contactRef.current?.contains(target) ||
+        commentRef.current?.contains(target)
+      ) {
+        return;
+      }
+      setActiveField(null);
+      (document.activeElement as HTMLElement | null)?.blur();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [activeField]);
 
   const setter = activeField === "contact" ? setContact : setComment;
   const typeKey = (s: string) =>
@@ -232,17 +252,19 @@ export default function KioskPage() {
       </div>
 
       {activeField && (
-        <VirtualKeyboard
-          lang={lang}
-          numeric={activeField === "contact"}
-          onKey={typeKey}
-          onBackspace={backspace}
-          onClear={clear}
-          onDone={() => {
-            setActiveField(null);
-            (document.activeElement as HTMLElement | null)?.blur();
-          }}
-        />
+        <div ref={kbRef}>
+          <VirtualKeyboard
+            lang={lang}
+            numeric={activeField === "contact"}
+            onKey={typeKey}
+            onBackspace={backspace}
+            onClear={clear}
+            onDone={() => {
+              setActiveField(null);
+              (document.activeElement as HTMLElement | null)?.blur();
+            }}
+          />
+        </div>
       )}
     </main>
   );

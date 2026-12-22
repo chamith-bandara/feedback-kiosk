@@ -1,4 +1,6 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
 import { getSql } from "@/lib/db";
 import { SERVICES, type Feedback, type FeedbackInput, type Lang, type Rating, type ServiceType } from "@/lib/types";
 
@@ -29,6 +31,10 @@ function toFeedback(row: FeedbackRow): Feedback {
 const VALID_LANGS: Lang[] = ["en", "si", "ta"];
 
 export async function GET() {
+  const user = await verifySessionToken(cookies().get(SESSION_COOKIE)?.value);
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   try {
     const sql = getSql();
     const rows = (await sql`
@@ -80,6 +86,10 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE() {
+  const user = await verifySessionToken(cookies().get(SESSION_COOKIE)?.value);
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   try {
     const sql = getSql();
     await sql`DELETE FROM feedback`;
