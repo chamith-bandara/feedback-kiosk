@@ -24,31 +24,31 @@ export default function VirtualKeyboard({ lang, numeric, onKey, onBackspace, onC
   const keep = (e: React.SyntheticEvent) => e.preventDefault();
 
   const keyBase =
-    "flex h-14 min-w-[44px] flex-1 items-center justify-center rounded-xl bg-white text-2xl font-semibold text-maroon-dark shadow active:scale-95 active:bg-gold sm:h-16";
+    "flex h-11 min-w-0 flex-1 items-center justify-center rounded-lg bg-white text-base font-semibold text-maroon-dark shadow active:scale-95 active:bg-gold sm:h-16 sm:rounded-xl sm:text-2xl";
   const actionBase =
-    "flex h-14 items-center justify-center gap-2 rounded-xl px-4 text-lg font-bold shadow active:scale-95 sm:h-16";
+    "flex h-11 items-center justify-center gap-1.5 rounded-lg px-2.5 text-sm font-bold shadow active:scale-95 sm:h-16 sm:gap-2 sm:rounded-xl sm:px-4 sm:text-lg";
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-50 animate-slideUp border-t-4 border-gold bg-maroon-dark p-3 shadow-[0_-8px_30px_rgba(0,0,0,0.35)]"
+      className="fixed inset-x-0 bottom-0 z-50 animate-slideUp border-t-4 border-gold bg-maroon-dark p-2 shadow-[0_-8px_30px_rgba(0,0,0,0.35)] sm:p-3"
       onMouseDown={keep}
       onTouchStart={(e) => {
         // allow taps but avoid focus loss
         if ((e.target as HTMLElement).closest("button")) return;
       }}
     >
-      <div className={`mx-auto flex flex-col gap-2 ${numeric ? "max-w-md" : "max-w-5xl"}`}>
+      <div className={`mx-auto flex flex-col gap-1.5 sm:gap-2 ${numeric ? "max-w-md" : "max-w-5xl"}`}>
         {rows.map((row, i) => (
-          <div key={i} className="flex gap-1.5">
+          <div key={i} className="flex gap-1 sm:gap-1.5">
             {lang === "en" && !numeric && i === rows.length - 1 && (
               <button
                 type="button"
                 onMouseDown={keep}
                 onClick={() => setShift((s) => !s)}
-                className={`${keyBase} max-w-[80px] ${shift ? "!bg-gold" : ""}`}
+                className={`${keyBase} max-w-[44px] sm:max-w-[80px] ${shift ? "!bg-gold" : ""}`}
                 aria-label="Shift"
               >
-                <ArrowBigUp size={26} />
+                <ArrowBigUp size={20} className="sm:h-[26px] sm:w-[26px]" />
               </button>
             )}
             {row.map((k) => {

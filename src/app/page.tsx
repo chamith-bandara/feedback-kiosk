@@ -95,7 +95,7 @@ export default function KioskPage() {
   }
 
   const choiceClass = (selected: boolean) =>
-    `min-h-[72px] rounded-2xl border-4 px-4 py-3 text-xl font-bold transition-all active:scale-95 ${
+    `min-h-[60px] rounded-2xl border-4 px-3 py-2.5 text-base font-bold leading-snug transition-all active:scale-95 sm:min-h-[72px] sm:px-4 sm:py-3 sm:text-xl ${
       selected
         ? "border-gold bg-maroon text-white shadow-lg ring-2 ring-gold"
         : "border-gold bg-white text-maroon hover:bg-warm"
@@ -117,21 +117,21 @@ export default function KioskPage() {
   }
 
   return (
-    <main className={`kiosk min-h-screen ${activeField ? "pb-[380px]" : "pb-10"}`}>
+    <main className={`kiosk min-h-screen ${activeField ? "pb-[280px] sm:pb-[380px]" : "pb-10"}`}>
       {/* Header */}
       <header className="bg-maroon text-white shadow-lg">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-          <div className="flex items-center gap-4">
+        <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-4">
+          <div className="flex items-center gap-3 sm:gap-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <div className="h-20 w-36 overflow-hidden rounded-xl bg-white">
+            <div className="h-14 w-24 shrink-0 overflow-hidden rounded-xl bg-white sm:h-20 sm:w-36">
               <img src="/logo.png" alt="Logo" className="h-full w-full scale-[1.45] object-cover" />
             </div>
             <div>
-              <h1 className="text-3xl font-extrabold leading-tight">{t.title}</h1>
-              <p className="text-base text-gold-bright">{t.subtitle}</p>
+              <h1 className="text-xl font-extrabold leading-tight sm:text-3xl">{t.title}</h1>
+              <p className="text-xs text-gold-bright sm:text-base">{t.subtitle}</p>
             </div>
           </div>
-          <div className="flex overflow-hidden rounded-2xl border-2 border-gold" role="radiogroup">
+          <div className="flex w-full overflow-hidden rounded-xl border-2 border-gold sm:w-auto sm:rounded-2xl" role="radiogroup">
             {LANGS.map((l) => (
               <button
                 key={l.code}
@@ -139,7 +139,7 @@ export default function KioskPage() {
                 role="radio"
                 aria-checked={lang === l.code}
                 onClick={() => setLang(l.code)}
-                className={`min-h-[56px] px-5 text-xl font-bold transition-colors ${
+                className={`min-h-[44px] flex-1 px-3 text-sm font-bold transition-colors sm:min-h-[56px] sm:flex-none sm:px-5 sm:text-xl ${
                   lang === l.code ? "bg-gold text-maroon-dark" : "bg-maroon-dark text-white"
                 }`}
               >
@@ -150,11 +150,11 @@ export default function KioskPage() {
         </div>
       </header>
 
-      <div className="mx-auto mt-8 flex max-w-5xl flex-col gap-8 px-6">
+      <div className="mx-auto mt-5 flex max-w-5xl flex-col gap-6 px-4 sm:mt-8 sm:gap-8 sm:px-6">
         {/* Account / mobile number */}
         <section>
-          <h2 className="mb-1 text-2xl font-bold text-maroon">{t.contactLabel}</h2>
-          <p className="mb-3 text-base text-gray-600">{t.contactHint}</p>
+          <h2 className="mb-1 text-lg font-bold text-maroon sm:text-2xl">{t.contactLabel}</h2>
+          <p className="mb-2.5 text-sm text-gray-600 sm:mb-3 sm:text-base">{t.contactHint}</p>
           <input
             ref={contactRef}
             type="text"
@@ -167,23 +167,23 @@ export default function KioskPage() {
               setTimeout(() => contactRef.current?.scrollIntoView({ block: "center", behavior: "smooth" }), 50);
             }}
             onChange={(e) => setContact(e.target.value.replace(/\D/g, "").slice(0, 10))}
-            className={`h-16 w-full rounded-2xl border-4 bg-white px-5 text-2xl tracking-widest outline-none ${
+            className={`h-14 w-full rounded-2xl border-4 bg-white px-4 text-xl tracking-widest outline-none sm:h-16 sm:px-5 sm:text-2xl ${
               activeField === "contact" ? "border-gold ring-2 ring-gold" : "border-gold"
             }`}
           />
-          {contact !== "" && !contactValid && <p className="mt-2 text-lg font-semibold text-red-600">{t.contactInvalid}</p>}
+          {contact !== "" && !contactValid && <p className="mt-2 text-sm font-semibold text-red-600 sm:text-lg">{t.contactInvalid}</p>}
         </section>
 
         {/* Service */}
         <section>
-          <h2 className="mb-3 text-2xl font-bold text-maroon">{t.serviceQ}</h2>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+          <h2 className="mb-3 text-lg font-bold text-maroon sm:text-2xl">{t.serviceQ}</h2>
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3">
             {SERVICES.map((s) => (
               <button
                 key={s}
                 type="button"
                 onClick={() => setService(s)}
-                className={`${choiceClass(service === s)} min-h-[96px]`}
+                className={`${choiceClass(service === s)} min-h-[72px] sm:min-h-[96px]`}
               >
                 {t.services[s]}
               </button>
@@ -198,11 +198,11 @@ export default function KioskPage() {
 
         {/* Comment */}
         <section>
-          <h2 className="mb-3 text-2xl font-bold text-maroon">{t.commentLabel}</h2>
+          <h2 className="mb-3 text-lg font-bold text-maroon sm:text-2xl">{t.commentLabel}</h2>
           <textarea
             ref={commentRef}
             inputMode="none"
-            rows={4}
+            rows={3}
             value={comment}
             placeholder={t.commentPlaceholder}
             onFocus={() => {
@@ -210,7 +210,7 @@ export default function KioskPage() {
               setTimeout(() => commentRef.current?.scrollIntoView({ block: "center", behavior: "smooth" }), 50);
             }}
             onChange={(e) => setComment(e.target.value)}
-            className={`w-full resize-none rounded-2xl border-4 bg-white p-5 text-2xl outline-none ${
+            className={`w-full resize-none rounded-2xl border-4 bg-white p-4 text-lg outline-none sm:p-5 sm:text-2xl ${
               activeField === "comment" ? "border-gold ring-2 ring-gold" : "border-gold"
             }`}
           />
@@ -218,13 +218,13 @@ export default function KioskPage() {
 
         {/* Submit */}
         <section className="flex flex-col items-center gap-3">
-          {error && <p className="text-lg font-semibold text-red-600">{error}</p>}
-          {!complete && <p className="text-center text-lg text-gray-600">{t.incomplete}</p>}
+          {error && <p className="text-base font-semibold text-red-600 sm:text-lg">{error}</p>}
+          {!complete && <p className="text-center text-sm text-gray-600 sm:text-lg">{t.incomplete}</p>}
           <button
             type="button"
             disabled={!complete || saving}
             onClick={submit}
-            className="min-h-[88px] w-full rounded-3xl border-4 border-gold bg-maroon px-8 text-3xl font-extrabold text-white shadow-xl transition-all active:scale-95 disabled:cursor-not-allowed disabled:border-gray-300 disabled:bg-gray-300 disabled:text-gray-500 disabled:shadow-none"
+            className="min-h-[64px] w-full rounded-2xl border-4 border-gold bg-maroon px-6 text-xl font-extrabold text-white shadow-xl transition-all active:scale-95 disabled:cursor-not-allowed disabled:border-gray-300 disabled:bg-gray-300 disabled:text-gray-500 disabled:shadow-none sm:min-h-[88px] sm:rounded-3xl sm:px-8 sm:text-3xl"
           >
             {saving ? t.submitting : t.submit}
           </button>
